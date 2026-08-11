@@ -7,7 +7,7 @@
 
   <!-- 內容安全政策（CSP）：白名單可載入來源，降低 XSS／供應鏈風險 -->
   <!-- pdf.js／pdf-lib 皆為本機 vendor，worker 與 cmaps／standard_fonts 同源，'self' 已涵蓋 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 
   <title>PDF 壓縮 · 設計師工具箱</title>
   <meta name="description" content="瀏覽器端 PDF 壓縮：逐頁重繪重新編碼，大幅縮小檔案，可調解析度與品質，前後大小即時對比，檔案不上傳。">
@@ -21,6 +21,15 @@
   <link rel="stylesheet" href="./style.css?v=202607241400">
 
   <!-- Umami 匿名分析（cookieless），網站 ID 已設定（shui-ching） -->
+  <!-- Google Analytics（GA4）-->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y71BG05C9H"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Y71BG05C9H');
+  </script>
+
   <script defer src="https://cloud.umami.is/script.js" data-website-id="b3d6a837-7848-4e38-9d09-315d62f9103a"></script>
 </head>
 <body data-tool="pdf-compress">

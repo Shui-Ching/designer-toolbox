@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- 內容安全政策（CSP）：白名單可載入來源，降低 XSS／供應鏈風險 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; base-uri 'self'; form-action 'self'">
 
   <title>GIF 動畫壓縮 · 設計師工具箱</title>
   <meta name="description" content="瀏覽器端 GIF 動畫壓縮：自寫解碼與重編碼，可縮放尺寸、減少色彩降低容量，壓縮前後即時對比，檔案不上傳。">
@@ -18,6 +18,15 @@
 
   <link rel="stylesheet" href="../../shared/styles/shared.css?v=202607241400">
   <link rel="stylesheet" href="./style.css?v=202607241400">
+
+  <!-- Google Analytics（GA4）-->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y71BG05C9H"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Y71BG05C9H');
+  </script>
 
   <!-- Umami 匿名分析（cookieless），網站 ID 已設定（shui-ching） -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="b3d6a837-7848-4e38-9d09-315d62f9103a"></script>
