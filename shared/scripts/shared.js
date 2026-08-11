@@ -37,7 +37,7 @@ export function escapeHtml(str) {
   }[c]));
 }
 
-// 送出一筆分析事件給 Umami；未載入時靜默略過，自動帶上本頁的工具代號（body[data-tool]）
+// 送出一筆分析事件；走 window.umami，未串接分析服務時靜默略過，自動帶上本頁的工具代號（body[data-tool]）
 // 注意：只送工具代號等中性資訊，切勿把使用者的檔名或檔案內容當參數送出
 export function track(event, data = {}) {
   const tool = document.body?.dataset.tool;

@@ -50,8 +50,8 @@ designer-toolbox/
 
 - 技術棧：**原生 HTML / SCSS / JS**，無框架（對齊使用者主力交付格式）。
 - **CSP 零相依（重要）**：每頁 `<head>` 都帶同一段 CSP meta，`script-src 'self'`
-  只放行本站與 Umami。因此**不能用 CDN script**——需要第三方庫時，先讓使用者
-  拍板，再把單檔 vendor 進該工具的 `vendor/`（例：video-compress 的 mediabunny）；
+  只放行本站與 Google Analytics（GA4）。因此**不能用 CDN script**——需要第三方庫時，
+  先讓使用者拍板，再把單檔 vendor 進該工具的 `vendor/`（例：video-compress 的 mediabunny）；
   能自寫就自寫（例：gif-compress 的 GIF codec、svg-optimizer 的 SVGO-lite）。
 - SCSS 編譯：Sass CLI，本機未全域安裝，用 `npx sass`（npm scripts 已包好）。
 - 命名：kebab-case；CSS class 語意化、反映父子層級（`.tool-card-title`），**不用 BEM 的 `__` / `--`**。
@@ -105,19 +105,25 @@ mono 角色標籤（靠字距與大寫營造技術感）。工具以編號像手
 
 此外 shared.js 載入時會**自動掛載**：全站頁尾（意見回饋＋版權）與 `[data-share]` 分享按鈕。
 
-## Umami 分析（隱私優先）
+## 分析追蹤（2026-08-11 已移除 Umami）
 
-- 每頁 `<head>` 帶 Umami script 標籤；`<body data-tool="<name>">` 標記工具代號。
-- 工具的**主要完成動作**（下載、複製結果）呼叫 `track('use')` 計數。
-- **只送工具代號等中性資訊，絕不送使用者的檔名、檔案內容或輸入文字。**
+- 全站已移除 Umami script（CSP 白名單、head 註解、`<script>` 標籤皆已拔除），改回只保留
+  Google Analytics（GA4）。`<body data-tool="<name>">` 標記工具代號仍保留供未來擴充用。
+- `shared.js` 的 `track(event, data)` 沿用不動——內部走 `window.umami?.track(...)` 選擇性
+  串接，Umami 移除後單純安靜地無動作（不會報錯），各工具的 `track('use')`／`track('share')`
+  呼叫點原封不動。之後若要換一套隱私優先分析服務，直接把新服務接回這個 `track()` 即可，
+  不必回頭到每個工具重新埋點。
+- **只送工具代號等中性資訊，絕不送使用者的檔名、檔案內容或輸入文字**（此原則對未來要接的
+  服務同樣適用）。
 - 入口頁「最熱門」排序讀 `home.js` 的 `TOOL_POPULARITY`（手動快照，key＝卡片 href）；
-  不直接打 Umami API（金鑰會外洩、CSP 未放行）。更新方式：到 Umami 後台 Pages 報表抄數字。
+  **原本「到 Umami 後台 Pages 報表抄數字」的更新管道已隨 Umami 移除而失效**，現有數字是
+  2026-06-24 的最後快照，之後要更新需改用新分析服務的後台或其他資料來源。
 
 ## 新增工具的標準步驟
 
 1. 建 `services/<name>/`，內含 `index.html`、`style.scss`、`script.js`。
 2. `index.html` 的 `<head>` 比照最近完成的工具頁：同一段 CSP meta、favicon、
-   Google Fonts、Umami script、`../../shared/styles/shared.css`、`./style.css`；
+   Google Fonts、GA4 script、`../../shared/styles/shared.css`、`./style.css`；
    `<body data-tool="<name>">`。
 3. `style.scss` 開頭 `@use '../../shared/styles/tokens' as *;`，只寫該工具特有樣式，共用元件直接套 class。
 4. 沿用 `.tool-head` 頁首（`Tool / NN` 編號）與 `.back-link`（連回 `../../index.html`）保持一致。

@@ -4,6 +4,8 @@
 > 架構決策、設計 token、新增工具標準步驟另存於 project skill（`.claude/skills/designer-toolbox`）。
 > 收工更新方式：改「最後更新」一行＋在工具總覽補一列；實作細節寫進 git commit 與程式碼註解，不要貼進本檔。
 
+最後更新：2026-08-11 — **全站移除 Umami 分析追蹤**。53 支 `index.html`（入口頁＋52 個工具頁）逐一拔除 Umami `<script defer src="https://cloud.umami.is/script.js">` 標籤、對應說明註解，以及 CSP meta 的 `script-src`/`connect-src` 白名單中的 `cloud.umami.is`／`gateway.umami.is`，全站現只保留 Google Analytics（GA4）。**刻意不動的部分**：`shared.js` 的 `track(event, data)` 函式與 55 個工具 script.js 內的 `track('use')`／`track('share')` 呼叫點全數原封不動——`track()` 內部本來就是 `window.umami?.track(...)` 選擇性串接，腳本移除後這些呼叫會安靜地無動作、不報錯，之後若要換一套隱私優先分析服務可直接把新服務接回這個 `track()`，不必回頭在 55 個工具重新埋點（此範圍取捨已與使用者確認）。連帶更新兩處會因此變成錯誤資訊的文件：`home.js` 的 `TOOL_POPULARITY` 註解（原「到 Umami 後台抄數字」的維護管道已失效，註明現有數字是移除前最後快照）、`.claude/skills/designer-toolbox/SKILL.md` 的「Umami 分析」段落與「CSP 零相依」「新增工具標準步驟」提及 Umami 之處。`ROADMAP.md` 的「分析與資安基線」段落同步改寫，並移除已失效的「若 Umami 網域改為 EU 區」待辦項。
+
 最後更新：2026-07-24 — **35 GIF 動畫壓縮**加入**幀間差分優化（inter-frame optimization）**。使用者反映壓縮效果不明顯（4.5MB → 4.3MB，約 4%），根因是自寫編碼器把每幀都寫成「整張畫布、完整不透明、各帶一份區域色表」重編碼，幀間完全不比對——對「大部分畫面不動」的動畫等於把已優化的來源攤平回最肥形式，減色省下的又被攤平吃掉。改法（`gif-codec.js`）：(1) 新增 `buildPalette` 掃全片建**單一全域色表**（取代逐幀量化，順帶消除幀間閃爍，`nearest` 快取跨幀共用加速）；(2) 新增 `planFrames` 做**幀間差分**——首幀完整（disposal 1），其後每幀只保留與前幀不同的像素、其餘設透明並裁切到變動範圍最小外接矩形，靠 disposal 1「不清除」讓前幀透出；(3) `encodeGif` 改寫全域色表版、支援每幀位移／裁切矩形／per-frame disposal。**正確性邊界**：全不透明動畫走差分（壓縮率主要來源）；含透明的動畫因「抹除已顯示像素」需 disposal 前瞻，維持逐幀完整重畫（disposal 2）不差分，屬已知取捨。`script.js` 的 `process()` 改為「取每幀 RGBA → buildPalette → planFrames（可中止／讓出主執行緒）→ encodeGif」，UI／控制項不動。**架構誠實揭露**：iloveimg 這類能壓到 KB 級是**伺服器端 gifsicle/ffmpeg**（檔案要上傳），本工具維持純客戶端「檔案不上傳」定位，差分優化已能對局部動畫大幅改善但不保證追平。驗證：Node 測試合成 200×150×30 幀動畫，編碼→自寫解碼**精確還原（誤差 0）**，差分幀平均覆蓋面積 100% → **5.1%**（首幀整張、後續僅 24×23 變動矩形）；含透明版走 disposal 2 亦精確還原；產出 GIF 交由 macOS `sips`（Apple ImageIO 獨立解碼器）確認為合法可解析並成功轉 PNG，首幀畫面正確。**尚未在真實瀏覽器動畫播放下實測**（本機無瀏覽器驅動環境），建議收工後在瀏覽器開該工具丟一個實際 GIF 目視確認動畫連續無殘影。
 
 最後更新：2026-07-18 — 完成 **51 Emoji 查找複製**（分類＋中英關鍵字搜尋，點卡複製，排程順位 9）。完全依排程方向執行：**複製 37 號 special-chars 架構，只換 JSON 資料與語彙**（`symbol-*` class 更名 `emoji-*`，搜尋／分類 chip／分區網格／點卡複製／黏頂查詢列的行為與樣式不變，無新發明）。資料為自行策展的 `shared/data/emoji.json`：9 分類（笑臉與情緒／手勢與人物／動物與自然／食物與飲料／旅遊與地點／活動與慶祝／物品與工具／符號與愛心／旗幟）共 514 個常用 Emoji，非完整 Unicode 集（全集約 3800+，策展取捨比照 37 號 185 個符號的定位——常用優先、快找快複製）；每筆帶繁中名稱＋中英混合關鍵字（含台灣慣用語如「珍珠奶茶／手搖」「小黃」「旺來」），Node 驗證 JSON 合法、無重複字元、分類引用完整。Emoji 字符含 VS16 變體選擇符與 ZWJ 序列（🏴‍☠️、🏳️‍🌈），以 `data-copy` 屬性原樣存放、`copyText` 整串複製不掉碼。卡片 glyph 字級 2.25rem（略大於 37 號黑白符號），交由系統彩色 emoji 字型渲染。**資安把關**：資料為站內靜態 JSON、無使用者自由文字進 DOM，渲染仍全程過 `escapeHtml`（沿用 37 號既有防線）；無新增外部資源，CSP 不需更動；複製僅送 `track('use')` 不送內容。用 playwright-core 驅動系統 Chrome 實測（本機靜態伺服器）32 項全過：入口頁計數 51／搜尋「emoji」／reference 分類篩選／卡片連入、初始 514 筆與 9 分區、中文（愛心、珍珠奶茶）與英文（fire）搜尋、空狀態與清空恢復、旗幟分類 23 筆、分類×搜尋交集、剪貼簿複製 🚀 與 ZWJ 序列 🏴‍☠️ 逐字元一致、複製提示 1.4 秒復原、390px 無水平溢出，console 全程無錯誤。
@@ -126,14 +128,12 @@ skill 已載標準步驟（建資料夾、共用樣式、tool-head），以下�
 - **搜尋**：關鍵字比對卡片可見文字＋`data-keywords`，即時更新計數與空狀態。
 - **分類 chip**（單選＋全部）：image／color／css／text／reference／assets／focus／fun，與搜尋交集篩選。開新分類時到 `index.html` 補 chip 即可（`home.js` 自動支援任意值）。
 - **排序**：由舊到新（預設，DOM 原序）／由新到舊／最熱門。
-  - 最熱門讀 `home.js` 的 `TOOL_POPULARITY` 手動快照（key＝卡片 `href`；不直接打 Umami API：金鑰會外洩、CSP 未放行、`file://` 下 fetch 失敗）。
-  - **維護**：到 Umami 後台 Pages 報表抄各工具瀏覽量更新數字（現值為 2026-06-24 真實數據）。
+  - 最熱門讀 `home.js` 的 `TOOL_POPULARITY` 手動快照（key＝卡片 `href`；純前端靜態站不直接打分析服務 API：金鑰會外洩、CSP 未放行、`file://` 下 fetch 失敗）。
+  - **維護**：2026-08-11 隨 Umami 移除已停止更新，現值為移除前最後一次快照（2026-06-24 真實數據）；之後要更新須改用新分析服務的後台或其他資料來源手動抄錄。
 
 ## 分析與資安基線
 
-Umami（`cloud.umami.is`，cookieless）＋各頁嚴格 CSP meta 已全站套用；追蹤 pageview、`track('use')`、`track('share')`，只送工具代號不送內容。首頁 footer 有隱私揭露。
-
-- [ ] 若 Umami 腳本網域改為非 `cloud.umami.is`（如 EU 區），同步改各頁 CSP 的 `script-src` / `connect-src`
+2026-08-11 已移除 Umami（原 `cloud.umami.is`，cookieless 匿名分析）：各頁 `<head>` 的 Umami `<script>` 標籤、說明註解、CSP `script-src`/`connect-src` 白名單中的 `cloud.umami.is`／`gateway.umami.is` 皆已拔除，全站僅保留 Google Analytics（GA4）。`shared.js` 的 `track(event, data)` 與各工具的 `track('use')`／`track('share')` 呼叫點原封不動地保留——內部走 `window.umami?.track(...)` 選擇性串接，Umami 移除後單純無動作、不報錯，之後要接新的隱私優先分析服務可直接掛回這個 `track()`。各頁嚴格 CSP meta 維持全站套用；只送工具代號不送內容的原則不變。首頁 footer 有隱私揭露。
 
 ## 排入排程（已拍板，待實作）
 
