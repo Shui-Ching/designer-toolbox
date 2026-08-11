@@ -144,16 +144,55 @@
 }
 
 // — 站點頁尾（各工具頁共用）—
-// 全寬頁尾條：上方細線與內容區隔，意見回饋鈕靠左、版權靠右
+// 上方細線與內容區隔：隱私與 Cookie 說明（可收合）在上，意見回饋鈕與版權另成一列在下
 .site-foot {
+  margin-top: $space-6;
+  padding-block: $space-4;
+  border-top: $border-fine;
+}
+
+// 預設收合，避免每頁頁尾被完整法遵文字撐大
+.site-foot-privacy {
+  margin-bottom: $space-3;
+}
+
+.site-foot-privacy-summary {
+  cursor: pointer;
+  font-family: $font-mono;
+  font-size: $fs-xs;
+  letter-spacing: 0.06em;
+  color: $color-ink-soft;
+  transition: color $dur $ease;
+
+  &:hover {
+    color: $color-accent;
+  }
+}
+
+.site-foot-privacy-text {
+  max-width: 640px;
+  margin-top: $space-2;
+  font-size: $fs-xs;
+  line-height: 1.6;
+  color: $color-ink-soft;
+
+  a {
+    color: $color-ink-soft;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: $color-accent;
+    }
+  }
+}
+
+.site-foot-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: $space-3;
-  margin-top: $space-6;
-  padding-block: $space-4;
-  border-top: $border-fine;
 }
 
 .site-foot-copy {

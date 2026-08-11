@@ -49,8 +49,19 @@ function mountFooter() {
   const el = document.querySelector('footer.site-foot');
   if (!el) return;
   el.innerHTML =
-    '<a href="https://forms.gle/VAFZCfakxrVvpTdq6" target="_blank" rel="noopener noreferrer" class="btn btn-accent">意見回饋</a>' +
-    '<span class="site-foot-copy">© 2026 Andrew Cheng. All rights reserved.</span>';
+    '<details class="site-foot-privacy">' +
+      '<summary class="site-foot-privacy-summary">隱私與 Cookie 說明</summary>' +
+      '<p class="site-foot-privacy-text">' +
+        '本站使用 Google Analytics 4（GA4）分析服務，於瀏覽器設定 Cookie（_ga、_ga_&lt;容器 ID&gt;）以記錄瀏覽頁面、停留時間與大致地理位置，不含姓名、電子郵件等可識別個人身分的資訊；資料依' +
+        '<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 隱私權政策</a>' +
+        '處理，Cookie 保留期限 2 年。如不希望被追蹤，可安裝' +
+        '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics 停用外掛</a>。' +
+      '</p>' +
+    '</details>' +
+    '<div class="site-foot-meta">' +
+      '<a href="https://forms.gle/VAFZCfakxrVvpTdq6" target="_blank" rel="noopener noreferrer" class="btn btn-accent">意見回饋</a>' +
+      '<span class="site-foot-copy">© 2026 Andrew Cheng. All rights reserved.</span>' +
+    '</div>';
 }
 
 // 為帶 data-share 的按鈕綁定「分享此工具」：優先用系統分享，否則退回複製網址

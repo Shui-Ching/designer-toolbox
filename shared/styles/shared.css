@@ -199,14 +199,49 @@ h1, h2, h3 {
 }
 
 .site-foot {
+  margin-top: 64px;
+  padding-block: 24px;
+  border-top: 1px solid #d9d3c3;
+}
+
+.site-foot-privacy {
+  margin-bottom: 16px;
+}
+
+.site-foot-privacy-summary {
+  cursor: pointer;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: #6b665b;
+  transition: color 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.site-foot-privacy-summary:hover {
+  color: #d8442a;
+}
+
+.site-foot-privacy-text {
+  max-width: 640px;
+  margin-top: 8px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #6b665b;
+}
+.site-foot-privacy-text a {
+  color: #6b665b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.site-foot-privacy-text a:hover {
+  color: #d8442a;
+}
+
+.site-foot-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 64px;
-  padding-block: 24px;
-  border-top: 1px solid #d9d3c3;
 }
 
 .site-foot-copy {
