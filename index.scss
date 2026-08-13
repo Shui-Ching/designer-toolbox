@@ -451,39 +451,6 @@
 }
 .tool-card:hover .tool-card-cta { gap: $space-3; color: $color-accent; }
 
-// — 頁尾 —
-.site-foot-privacy {
-  width: 100%;
-  margin: 0;
-  padding-top: $space-2;
-  font-family: $font-mono;
-  font-size: $fs-xs;
-  color: $color-ink-soft;
-  text-align: center;
-  opacity: 0.6;
-
-  a {
-    color: inherit;
-    text-underline-offset: 3px;
-
-    &:hover { color: $color-accent; opacity: 1; }
-  }
-}
-
-.home-foot {
-  padding-block: $space-4;
-  border-top: $border-ink;
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-3;
-  justify-content: space-between;
-  align-items: center;
-  font-family: $font-mono;
-  font-size: $fs-xs;
-  letter-spacing: 0.04em;
-  color: $color-ink-soft;
-}
-
 // — 回到頂端按鈕 —
 .go-top {
   position: fixed;

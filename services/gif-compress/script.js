@@ -1,8 +1,8 @@
 // ============================================================
 // 35 GIF 動畫壓縮 — 自寫 GIF 解碼／減色／重編碼，縮放 + 減色降容量 + 前後對比
 // ============================================================
-import { downloadBlob, formatBytes, bindDropzone, track } from '../../shared/scripts/shared.js?v=202608111510';
-import { decodeGif, buildPalette, planFrames, encodeGif } from './gif-codec.js?v=202608111510';
+import { downloadBlob, formatBytes, bindDropzone, track } from '../../shared/scripts/shared.js?v=202608131009';
+import { decodeGif, buildPalette, planFrames, encodeGif } from './gif-codec.js?v=202608131009';
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('file-input');

@@ -1,4 +1,4 @@
-import { track } from '../../shared/scripts/shared.js?v=202608111510';
+import { track } from '../../shared/scripts/shared.js?v=202608131009';
 
 // ── 狀態 ──────────────────────────────────────────
 let selectedOS = 'mac';

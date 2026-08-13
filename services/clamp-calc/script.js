@@ -1,4 +1,4 @@
-import { copyText, track } from '../../shared/scripts/shared.js?v=202608111510';
+import { copyText, track } from '../../shared/scripts/shared.js?v=202608131009';
 
 // ——————————————————————————————————————————
 // 狀態（px 為單位）
