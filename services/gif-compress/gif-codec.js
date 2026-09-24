@@ -315,19 +315,31 @@ function mapFrame(rgba, transparentIndex, nearest) {
   return indices;
 }
 
-// 幀間差分：比對本幀與前一幀（皆為整張畫布的索引），
+// 幀間差分：比對「畫面上目前實際顯示的索引」（shown）與本幀（皆為整張畫布的索引），
 // 只保留變動像素、其餘設透明，並裁切到變動範圍的最小外接矩形。
 // disposal 用 1（不清除），未變動處靠前一幀透出，達成「只重畫變動區塊」。
-function diffFrame(prev, cur, width, height, transparentIndex, delayCs) {
+// tol2 > 0 時為有損模式：新舊顏色的 RGB 距離平方 ≤ tol2 視為沒變。
+// 比對對象是 shown（觀眾實際看到的色），不是前一幀原始色，誤差不會逐幀累積；
+// 判定有變動的像素會就地更新 shown。
+function diffFrame(shown, cur, width, height, transparentIndex, delayCs, palArr, tol2) {
+  const changed = new Uint8Array(width * height);
   let minX = width, minY = height, maxX = -1, maxY = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (cur[y * width + x] !== prev[y * width + x]) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
+      const i = y * width + x;
+      const a = shown[i], b = cur[i];
+      if (a === b) continue;
+      if (tol2 > 0 && a !== transparentIndex && b !== transparentIndex) {
+        const dr = palArr[a][0] - palArr[b][0];
+        const dg = palArr[a][1] - palArr[b][1];
+        const db = palArr[a][2] - palArr[b][2];
+        if (dr * dr + dg * dg + db * db <= tol2) continue;
       }
+      changed[i] = 1;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
     }
   }
 
@@ -347,7 +359,12 @@ function diffFrame(prev, cur, width, height, transparentIndex, delayCs) {
     const sy = minY + y;
     for (let x = 0; x < iw; x++) {
       const si = sy * width + (minX + x);
-      sub[y * iw + x] = cur[si] === prev[si] ? transparentIndex : cur[si];
+      if (changed[si]) {
+        sub[y * iw + x] = cur[si];
+        shown[si] = cur[si];
+      } else {
+        sub[y * iw + x] = transparentIndex;
+      }
     }
   }
   return {
@@ -361,11 +378,13 @@ function diffFrame(prev, cur, width, height, transparentIndex, delayCs) {
 // - 含透明的動畫：為求正確（透明會牽涉「抹除已顯示像素」需要 disposal 前瞻），
 //   維持逐幀完整重畫（disposal 2），不做差分。
 // onStep(i) 為選用的每幀回呼（讓出主執行緒／回報進度）；回傳 true 代表中止。
-export async function planFrames(rgbaFrames, width, height, delays, pal, { onStep } = {}) {
+// tolerance（0–255）為有損差分的色差門檻（RGB 歐氏距離），0 = 無損。
+export async function planFrames(rgbaFrames, width, height, delays, pal, { onStep, tolerance = 0 } = {}) {
   const { transparentIndex, hasTransparent } = pal;
   const nearest = makeNearest(pal);
   const frames = [];
-  let prev = null;
+  const tol2 = tolerance * tolerance;
+  let shown = null; // 畫面上目前實際顯示的索引（差分基準）
 
   for (let i = 0; i < rgbaFrames.length; i++) {
     const cur = mapFrame(rgbaFrames[i], transparentIndex, nearest);
@@ -381,10 +400,10 @@ export async function planFrames(rgbaFrames, width, height, delays, pal, { onSte
         left: 0, top: 0, iw: width, ih: height,
         indices: cur, disposal: 1, transparent: true, transparentIndex, delayCs: delays[i],
       });
+      shown = cur.slice();
     } else {
-      frames.push(diffFrame(prev, cur, width, height, transparentIndex, delays[i]));
+      frames.push(diffFrame(shown, cur, width, height, transparentIndex, delays[i], pal._palArr, tol2));
     }
-    prev = cur;
     if (onStep && (await onStep(i))) return null;
   }
   return frames;
