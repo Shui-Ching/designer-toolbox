@@ -9,6 +9,8 @@ const fileInput = document.getElementById('file-input');
 const scaleSlider = document.getElementById('scale');
 const scaleValue = document.getElementById('scale-value');
 const colorsGroup = document.getElementById('colors-group');
+const toleranceGroup = document.getElementById('tolerance-group');
+const frameStepGroup = document.getElementById('frame-step-group');
 const results = document.getElementById('results');
 const summary = document.getElementById('results-summary');
 const downloadBtn = document.getElementById('download');
@@ -22,7 +24,7 @@ const afterMeta = document.getElementById('after-meta');
 const afterPanel = document.getElementById('after-panel');
 
 // 壓縮設定
-const settings = { scale: 1, colors: 128 };
+const settings = { scale: 1, colors: 128, tolerance: 16, step: 1 };
 
 // 目前載入的來源 GIF
 let source = null; // { name, size, url, width, height, frames, loopCount }
@@ -57,12 +59,27 @@ function init() {
     process();
   });
 
+  // 壓縮強度、幀數：與色彩數量同樣是單選 chip，點了就重壓
+  bindChipGroup(toleranceGroup, 'tolerance');
+  bindChipGroup(frameStepGroup, 'step');
+
   downloadBtn.addEventListener('click', () => {
     if (!outBlob || !source) return;
     downloadBlob(outBlob, buildName(source.name));
     track('use');
   });
   clearBtn.addEventListener('click', clearAll);
+}
+
+// — 單選 chip 群組：把 data-<key> 的數值寫進 settings 並重壓 —
+function bindChipGroup(group, key) {
+  group.addEventListener('click', (e) => {
+    const btn = e.target.closest('.colors-chip');
+    if (!btn) return;
+    settings[key] = Number(btn.dataset[key]);
+    group.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+    process();
+  });
 }
 
 // — 接收檔案：只取第一個 GIF，解碼後進入前後對比 —
@@ -118,12 +135,18 @@ async function process() {
   afterPanel.classList.add('is-working');
   downloadBtn.disabled = true;
 
-  // 1) 依縮放取得每幀整張畫布的 RGBA（縮放用 Canvas，故留在這層做）
+  // 1) 依「幀數」設定丟幀（被丟掉那幀的延遲併進前一個保留幀，總時長不變），
+  //    再依縮放取得每幀整張畫布的 RGBA（縮放用 Canvas，故留在這層做）
+  const kept = [];
+  source.frames.forEach((f, i) => {
+    if (i % settings.step === 0 || !kept.length) kept.push({ rgba: f.rgba, delayCs: f.delayCs });
+    else kept[kept.length - 1].delayCs += f.delayCs;
+  });
   const rgbaFrames = [];
   const delays = [];
-  const total = source.frames.length;
+  const total = kept.length;
   for (let i = 0; i < total; i++) {
-    const f = source.frames[i];
+    const f = kept[i];
     rgbaFrames.push(
       settings.scale === 1 ? f.rgba : resizeRgba(f.rgba, source.width, source.height, outW, outH)
     );
@@ -137,6 +160,7 @@ async function process() {
   const pal = buildPalette(rgbaFrames, settings.colors);
   if (my !== runId) return;
   const encFrames = await planFrames(rgbaFrames, outW, outH, delays, pal, {
+    tolerance: settings.tolerance,
     onStep: async (i) => {
       afterPanel.style.setProperty('--progress', `${Math.round(40 + ((i + 1) / total) * 55)}%`);
       if (total > 4) await tick();
@@ -159,7 +183,7 @@ async function process() {
 
   afterImg.src = outUrl;
   afterMeta.innerHTML =
-    `${outW}×${outH} · ${settings.colors} 色 · <strong>${formatBytes(outBlob.size)}</strong>`;
+    `${outW}×${outH} · ${kept.length} 幀 · ${settings.colors} 色 · <strong>${formatBytes(outBlob.size)}</strong>`;
 
   renderSummary(outW, outH);
   afterPanel.classList.remove('is-working');
