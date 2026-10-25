@@ -514,6 +514,9 @@
   }
 }
 @media (max-width: 640px) {
+  .feedback-ticker {
+    display: none;
+  }
   .index-bar {
     flex-wrap: wrap;
   }

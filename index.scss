@@ -487,6 +487,7 @@
 }
 
 @media (max-width: 640px) {
+  .feedback-ticker { display: none; }  // 手機版隱藏使用者心聲跑馬燈
   .index-bar { flex-wrap: wrap; }
   // 搜尋框獨佔一整行，排序與計數並列於下一行，避免被擠成小方塊
   .index-search { flex: 1 0 100%; }
