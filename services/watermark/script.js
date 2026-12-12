@@ -141,7 +141,8 @@ async function init() {
     logoInput.value = '';
     if (!file) return;
     const img = new Image();
-    img.onload = () => { logoImg = img; paint(); };
+    // 解碼完成後圖片已在記憶體，網址可立即釋放
+    img.onload = () => { logoImg = img; URL.revokeObjectURL(img.src); paint(); };
     img.src = URL.createObjectURL(file);
     logoName.textContent = file.name;
     logoName.hidden = false;
@@ -273,7 +274,8 @@ function handleFiles(fileList) {
       if (activeId === null) activeId = item.id;
       done();
     };
-    img.onerror = done; // 單張失敗就跳過，不卡住其他檔案
+    // 單張失敗就跳過，不卡住其他檔案
+    img.onerror = () => { URL.revokeObjectURL(img.src); done(); };
     img.src = URL.createObjectURL(file);
   });
 }
@@ -476,6 +478,7 @@ function renderThumbs() {
 }
 
 function removeItem(id) {
+  URL.revokeObjectURL(items.find((it) => it.id === id)?.img.src);
   items = items.filter((it) => it.id !== id);
   if (activeId === id) activeId = items[0]?.id ?? null;
   if (!items.length) return backToDropzone();
@@ -485,6 +488,7 @@ function removeItem(id) {
 }
 
 function clearAll() {
+  items.forEach((it) => URL.revokeObjectURL(it.img.src));
   items = [];
   activeId = null;
   backToDropzone();

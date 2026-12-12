@@ -76,6 +76,7 @@ function handleFiles(fileList) {
   img.onload = () => {
     state.natW = img.naturalWidth;
     state.natH = img.naturalHeight;
+    URL.revokeObjectURL(imageEl.src); // 換圖時釋放上一張
     imageEl.src = url;
     dropzone.hidden = true;
     editor.hidden = false;
@@ -327,6 +328,7 @@ function exportImage() {
 function changeImage() {
   editor.hidden = true;
   dropzone.hidden = false;
+  URL.revokeObjectURL(imageEl.src);
   imageEl.removeAttribute('src');
   state.natW = state.natH = 0;
 }
