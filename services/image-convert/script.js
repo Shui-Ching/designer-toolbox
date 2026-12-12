@@ -141,6 +141,8 @@ function convert(item) {
     canvas.toBlob(
       (blob) => {
         item.blob = blob;
+        URL.revokeObjectURL(item.thumbUrl); // 重新輸出時釋放舊縮圖
+        item.thumbUrl = URL.createObjectURL(blob || new Blob());
         item.outMime = blob ? blob.type : settings.format;
         item.outName = buildName(item.name, settings.format);
         resolve();
@@ -196,11 +198,10 @@ function renderItem(it) {
   const diff = it.originalSize - out;
   const pct = it.originalSize ? Math.round((diff / it.originalSize) * 100) : 0;
   const up = diff < 0; // 轉完反而變大
-  const thumb = URL.createObjectURL(it.blob || new Blob());
 
   return `
     <li class="result-item" data-id="${it.id}">
-      <img class="result-thumb" src="${thumb}" alt="${escapeHtml(it.name)}" loading="lazy">
+      <img class="result-thumb" src="${it.thumbUrl}" alt="${escapeHtml(it.name)}" loading="lazy">
       <div class="result-info">
         <p class="result-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</p>
         <p class="result-conv">
@@ -236,6 +237,7 @@ function bindItems() {
       const id = Number(btn.dataset.id);
       const it = items.find((x) => x.id === id);
       it?.bitmap?.close?.(); // 釋放點陣圖記憶體
+      URL.revokeObjectURL(it?.thumbUrl);
       items = items.filter((x) => x.id !== id);
       render();
     });
@@ -252,7 +254,10 @@ function downloadAll() {
 
 // — 清空 —
 function clearAll() {
-  items.forEach((it) => it.bitmap?.close?.());
+  items.forEach((it) => {
+    it.bitmap?.close?.();
+    URL.revokeObjectURL(it.thumbUrl);
+  });
   items = [];
   render();
 }
