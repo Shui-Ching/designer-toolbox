@@ -1,6 +1,6 @@
 ---
 name: designer-toolbox
-description: 設計師工具箱（Designer's Toolbox）的開發知識庫與架構規格。這是一個工具箱型 monorepo：一個入口頁加上 35+ 個彼此獨立的純前端微型工具（圖片、色彩、CSS、文字、速查、資產、效率、趣味八大類），共用一套手冊風設計系統，全站 CSP 零相依。當使用者提到「工具箱」、「designer toolbox」、「牛馬工具箱」、「繼續開發那個工具」、「新增一個微型工具」、任何工具名（圖片壓縮、SVG 轉 font、社群尺寸、抽籤器…），或在此專案目錄下進行任何開發、修改、除錯工作時，必須先載入此 skill 作為開發背景，不要依賴記憶重新設計架構、設計 token 或新增工具流程。
+description: 設計師工具箱（Designer's Toolbox）的開發知識庫與架構規格。這是一個工具箱型 monorepo：一個入口頁加上數十個彼此獨立的純前端微型工具（圖片、色彩、CSS、文字、速查、資產、效率、趣味八大類），共用一套手冊風設計系統，全站 CSP 零相依。當使用者提到「工具箱」、「designer toolbox」、「牛馬工具箱」、「繼續開發那個工具」、「新增一個微型工具」、任何工具名（圖片壓縮、SVG 轉 font、社群尺寸、抽籤器…），或在此專案目錄下進行任何開發、修改、除錯工作時，必須先載入此 skill 作為開發背景，不要依賴記憶重新設計架構、設計 token 或新增工具流程。
 ---
 
 # 設計師工具箱 · 開發知識庫
@@ -10,27 +10,27 @@ description: 設計師工具箱（Designer's Toolbox）的開發知識庫與架�
 >
 > - 開發進度、各工具的實作細節與決策 → `ROADMAP.md`
 > - 目前有哪些工具、分類與編號 → `index.html` 的 `.tool-card` 卡片
-> - SCSS 編譯映射 → `package.json` 的 `compile:css`
+> - SCSS 編譯範圍 → `package.json` 的 `compile:css`
 >
 > `ROADMAP.md` 超過 50KB：接續工作先讀**開頭的「最後更新」幾段**掌握現況即可；
 > 需要某個工具的實作細節時，再用工具名或編號搜尋該檔對應段落。
 
 ## 專案定位
 
-工具箱型 monorepo：一個入口頁（`index.html`）＋ 35+ 個彼此獨立的純前端微型工具
+工具箱型 monorepo：一個入口頁（`index.html`）＋數十個彼此獨立的純前端微型工具
 （數量持續增加，以入口頁卡片為準）。每個工具完全自包含，共用一套設計系統。
 **零後端、零安裝、檔案不上傳**，直接開 `index.html` 或丟到任何靜態空間即可運行。
 
 ## 路徑
 
-專案根目錄：`/Users/andrew/Desktop/專案：專業牛馬工具箱/designer-toolbox/`
+以下路徑都相對於專案根目錄（git repo 根目錄；各台機器放的位置不同）。
 
 ```
 designer-toolbox/
 ├── index.html / index.scss / index.css   # 入口頁（工具索引：搜尋×分類×排序）
 ├── home.js                               # 入口頁邏輯（篩選、排序、TOOL_POPULARITY 熱門度快照）
 ├── stamp-version.js                      # 版本戳記腳本（build 時自動執行）
-├── package.json                          # 編譯腳本＋各工具 scss:css 映射
+├── package.json                          # 編譯腳本
 ├── ROADMAP.md                            # 進度看板（每次收工更新）
 ├── images/                               # 全站靜態圖（favicon 等）
 ├── shared/
@@ -62,16 +62,16 @@ designer-toolbox/
 ## 建置與版本戳記
 
 ```bash
-cd "/Users/andrew/Desktop/專案：專業牛馬工具箱/designer-toolbox"
-npm run build:css   # = compile:css（sass 編譯全部映射）+ stamp（版本戳記）
+# 在專案根目錄執行
+npm run build:css   # = compile:css（sass 編譯全部 SCSS）+ stamp（版本戳記）
 npm run dev         # 監看自動編譯（不含 stamp）
 ```
 
 - `stamp`（`stamp-version.js`）會把所有 HTML 的本地 css/js 引用、以及工具頁
   `script.js` 內 import 的本地模組，加上 `?v=YYYYMMDDHHmm` 防快取。
   它會**改寫 HTML 與 JS 檔**，看到 `?v=` 差異是正常的，不要手動移除。
-- 新增工具務必到 `package.json` 的 **`compile:css`** 補該工具的
-  `services/<name>/style.scss:services/<name>/style.css`，否則不會被編譯。
+- `compile:css` 以資料夾對資料夾編譯（`shared/styles`、`services`，另加入口頁 `index.scss`），
+  新增工具不用改 `package.json`；`_` 開頭的 partial 不會單獨輸出。
 
 ## 設計系統：手冊風（Technical Almanac）
 
@@ -132,7 +132,7 @@ mono 角色標籤（靠字距與大寫營造技術感）。工具以編號像手
    image / color / css / text / reference / assets / focus / fun）、`data-keywords`
    （中英關鍵字，供搜尋）、編號、`.badge.is-live`；並把 `#tool-count` 的初始文字 N→N+1。
 7. `home.js` 的 `TOOL_POPULARITY` 補該工具 key（暫填 0）。
-8. `package.json` 的 `compile:css` 補 scss:css 映射，跑 `npm run build:css`（自動戳版本）。
+8. 跑 `npm run build:css`（編譯並自動戳版本）。
 9. 更新 `ROADMAP.md`：在開頭新增「最後更新」段落記錄做了什麼與關鍵決策。
 
 > 不確定某步驟長怎樣時，直接開最近完成的工具（看 ROADMAP 開頭是哪個）當範本。
