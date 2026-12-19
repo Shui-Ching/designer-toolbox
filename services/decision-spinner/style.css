@@ -167,11 +167,6 @@
   white-space: nowrap;
 }
 
-.presets-group {
-  display: flex;
-  gap: 8px;
-}
-
 .spinner-stage {
   display: flex;
   flex-direction: column;
