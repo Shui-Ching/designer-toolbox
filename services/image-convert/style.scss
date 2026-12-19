@@ -284,6 +284,15 @@
   }
 }
 
+// 解碼中／失敗提示
+.load-status {
+  margin-top: $space-3;
+  font-size: $fs-sm;
+  color: $color-accent;
+
+  &:empty { display: none; }
+}
+
 // 拖放區可點選檔
 .dropzone { cursor: pointer; }
 

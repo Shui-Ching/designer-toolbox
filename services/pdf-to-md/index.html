@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="../../images/default/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 內容安全政策（CSP）：白名單可載入來源，降低 XSS／供應鏈風險 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+
+  <title>PDF 轉 Markdown · 設計師工具箱</title>
+  <meta name="description" content="把 PDF 的文字抽出成 Markdown，依字級推測標題、依行距分段，檔案不上傳。">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+TC:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/styles/shared.css?v=202612191130">
+  <link rel="stylesheet" href="./style.css?v=202612191130">
+
+  <!-- Google Analytics（GA4）-->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y71BG05C9H"></script>
+  <script src="../../shared/scripts/ga-init.js?v=202612191130"></script>
+
+</head>
+<body data-tool="pdf-to-md">
+  <main class="container">
+    <div class="tool-head">
+      <div>
+        <span class="tag tag-accent">Tool / 52</span>
+        <h1 class="tool-head-title">PDF 轉 Markdown</h1>
+      </div>
+      <div class="tool-head-actions">
+        <button type="button" class="back-link share-btn" data-share>↗ 分享工具</button>
+        <a class="back-link" href="../../index.html">← 回工具箱</a>
+      </div>
+    </div>
+
+    <p class="tool-intro">
+      把 PDF 的文字抽出成 Markdown：依字級推測標題、依行距分段，並移除重複的頁首頁尾。
+      表格與多欄排版可能跑掉，掃描檔無法轉換，轉完請對照原文檢查。<strong>檔案不會離開你的電腦。</strong>
+    </p>
+
+    <div class="dropzone" id="dropzone">
+      <p class="dropzone-hint">把 PDF 拖進來，或點擊選檔</p>
+      <p class="tag">一次一份</p>
+      <input type="file" id="file-input" accept=".pdf,application/pdf" hidden>
+    </div>
+
+    <p class="load-status" id="load-status" aria-live="polite"></p>
+
+    <section id="results" hidden>
+      <div class="section-rule"><span class="tag">轉換結果</span></div>
+      <div class="results-bar">
+        <p class="results-summary" id="results-summary"></p>
+        <div class="results-actions">
+          <button type="button" class="btn" id="copy-btn">複製</button>
+          <button type="button" class="btn btn-accent" id="download-btn">下載 .md</button>
+        </div>
+      </div>
+      <textarea id="output-area" class="text-area" spellcheck="false" aria-label="Markdown 轉換結果，可直接修改"></textarea>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="container site-foot"></footer>
+
+  <script type="module" src="./script.js?v=202612191130"></script>
+</body>
+</html>

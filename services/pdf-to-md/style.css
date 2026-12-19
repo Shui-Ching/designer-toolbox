@@ -1,0 +1,75 @@
+:root {
+  --color-paper: #f4f1e8;
+  --color-paper-deep: #ece7d9;
+  --color-ink: #1c1b18;
+  --color-ink-soft: #6b665b;
+  --color-line: #d9d3c3;
+  --color-accent: #d8442a;
+  --color-accent-deep: #b0331d;
+  --color-mark: #e0a92e;
+  --font-display: Inter, Noto Sans TC, sans-serif;
+  --font-body: Inter, Noto Sans TC, sans-serif;
+  --font-mono: Inter, Noto Sans TC, sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.tool-intro {
+  max-width: 64ch;
+  margin-block: 24px 40px;
+  color: #6b665b;
+}
+.tool-intro strong {
+  color: #1c1b18;
+}
+
+.dropzone {
+  cursor: pointer;
+}
+
+.load-status {
+  margin-block: 16px;
+  font-size: 1rem;
+  color: #d8442a;
+}
+.load-status:empty {
+  display: none;
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.results-summary {
+  min-width: 0;
+  font-size: 1rem;
+  color: #6b665b;
+  overflow-wrap: anywhere;
+}
+
+.results-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.text-area {
+  width: 100%;
+  min-height: 420px;
+  padding: 24px;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #1c1b18;
+  background: #f4f1e8;
+  border: 1.5px solid #1c1b18;
+  border-radius: 2px;
+  resize: vertical;
+}
+.text-area:focus-visible {
+  outline: 2px solid #d8442a;
+  outline-offset: 2px;
+}

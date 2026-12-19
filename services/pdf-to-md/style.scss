@@ -1,0 +1,63 @@
+// ============================================================
+// 52 PDF 轉 Markdown — 工具特有樣式
+// ============================================================
+@use '../../shared/styles/tokens' as *;
+
+.tool-intro {
+  max-width: 64ch;
+  margin-block: $space-4 $space-5;
+  color: $color-ink-soft;
+
+  strong { color: $color-ink; }
+}
+
+.dropzone { cursor: pointer; }
+
+// 讀取進度／錯誤提示
+.load-status {
+  margin-block: $space-3;
+  font-size: $fs-sm;
+  color: $color-accent;
+
+  &:empty { display: none; }
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-3;
+}
+
+.results-summary {
+  min-width: 0;
+  font-size: $fs-sm;
+  color: $color-ink-soft;
+  overflow-wrap: anywhere;
+}
+
+.results-actions {
+  display: flex;
+  gap: $space-2;
+}
+
+.text-area {
+  width: 100%;
+  min-height: 420px;
+  padding: $space-4;
+  font-family: $font-mono;
+  font-size: $fs-base;
+  line-height: 1.7;
+  color: $color-ink;
+  background: $color-paper;
+  border: $border-ink;
+  border-radius: $radius;
+  resize: vertical;
+
+  &:focus-visible {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
+  }
+}

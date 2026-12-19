@@ -4,6 +4,8 @@
 > 架構決策、設計 token、新增工具標準步驟另存於 project skill（`.claude/skills/designer-toolbox`）。
 > 收工更新方式：改「最後更新」一行＋在工具總覽補一列；實作細節寫進 git commit 與程式碼註解，不要貼進本檔。
 
+最後更新：2026-12-19 — **HEIC 轉入與 52 PDF 轉 Markdown**。圖片格式轉換支援 HEIC（瀏覽器讀不了才載入 vendor 的 heic-to 1.6.7 CSP 版，LGPL-3.0）；新工具用 pdf.js 抽文字、依字級與行距推測標題段落。兩頁 CSP 加 `worker-src blob:`。
+
 最後更新：2026-12-19 — **清理無用檔案**。刪除沒有引用的 `shared/css/` 與抽籤器未使用的 `.presets-group` 樣式；`compile:css` 改為資料夾編譯，新增工具不用再補映射。
 
 最後更新：2026-12-12 — **修正字型與暫存網址未釋放**。漸層、陰影、假文、字數統計 4 頁改回全站字型；圖片壓縮、格式轉換、浮水印、裁切在重新輸出、移除、清空、換圖時釋放 object URL。
@@ -95,6 +97,7 @@
 | 49 | 噪點／紋理產生器（`noise-texture`） | assets | 可無縫平鋪的噪點顆粒／點陣／格線紋理磚，seeded 噪點（mulberry32 可重現）＋格心點陣／貼緣格線幾何，預覽以 CSS repeat 實鋪驗證無縫，輸出 PNG／SVG／CSS data URI 背景，零相依 |
 | 50 | EXIF 檢視與移除（`exif-viewer`） | image | 自寫 JPEG 段＋EXIF/TIFF 解析（II/MM、IFD0/Exif/GPS），隱私檢點警示 GPS／時間／序號；無損剔除中繼資料段（不重新壓縮），方向 ≠1 注入迷你方向標籤防直式照片躺平，零相依 |
 | 51 | Emoji 查找複製（`emoji-picker`） | reference | 讀 emoji.json（9 分類、514 個策展常用 Emoji，繁中名稱＋中英關鍵字），搜尋＋分類篩選，點卡複製；複製 37 號 special-chars 架構，只換資料 |
+| 52 | PDF 轉 Markdown（`pdf-to-md`） | text | pdf.js 抽文字，依字級推測標題、依行距分段、移除重複頁首頁尾；不做 OCR |
 
 共同約定：全部零後端、檔案不上傳；除 02（opentype.js CDN＋SRI）與 20（本機 vendor）外零相依，維持 CSP `script-src 'self'`。
 

@@ -15,6 +15,7 @@ const resultsSummary = document.getElementById('results-summary');
 const resultList = document.getElementById('result-list');
 const downloadAllBtn = document.getElementById('download-all');
 const clearAllBtn = document.getElementById('clear-all');
+const loadStatus = document.getElementById('load-status');
 
 // 轉換設定（任一改動就全部重轉）
 const settings = {
@@ -96,16 +97,19 @@ function setActive(group, activeBtn) {
 
 // — 接收檔案：過濾出圖片、解碼為點陣圖、逐張轉換 —
 async function handleFiles(fileList) {
-  const files = [...fileList].filter((f) => f.type.startsWith('image/'));
+  // 部分瀏覽器給 HEIC 的 type 是空字串，要連副檔名一起判斷
+  const files = [...fileList].filter((f) => f.type.startsWith('image/') || isHeicFile(f));
   if (!files.length) return;
 
+  const failed = [];
   for (const file of files) {
     try {
-      const bitmap = await createImageBitmap(file);
+      loadStatus.textContent = `解碼中：${file.name}`;
+      const bitmap = await decode(file);
       const item = {
         id: nextId++,
         name: file.name,
-        srcMime: file.type,
+        srcMime: isHeicFile(file) ? 'image/heic' : file.type,
         originalSize: file.size,
         bitmap,
         width: bitmap.width,
@@ -116,10 +120,27 @@ async function handleFiles(fileList) {
       items.push(item);
       await convert(item);
     } catch {
-      // 單張解碼失敗就跳過，不影響其他檔案
+      // 單張解碼失敗不影響其他檔案，最後一起列出
+      failed.push(file.name);
     }
   }
+  loadStatus.textContent = failed.length ? `無法讀取：${failed.join('、')}` : '';
   render();
+}
+
+function isHeicFile(file) {
+  return /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/.test(file.type);
+}
+
+// — 解碼成點陣圖；瀏覽器讀不了的 HEIC 才載入解碼器（約 3 MB）—
+async function decode(file) {
+  try {
+    return await createImageBitmap(file);
+  } catch (error) {
+    if (!isHeicFile(file)) throw error;
+    const { heicTo } = await import('./vendor/heic-to.min.js');
+    return heicTo({ blob: file, type: 'bitmap' });
+  }
 }
 
 // — 把一張點陣圖以目前目標格式重新編碼成 blob（保留原尺寸）—
