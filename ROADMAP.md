@@ -4,6 +4,8 @@
 > 架構決策、設計 token、新增工具標準步驟另存於 project skill（`.claude/skills/designer-toolbox`）。
 > 收工更新方式：改「最後更新」一行＋在工具總覽補一列；實作細節寫進 git commit 與程式碼註解，不要貼進本檔。
 
+最後更新：2026-12-19 — **清理無用檔案**。刪除沒有引用的 `shared/css/` 與抽籤器未使用的 `.presets-group` 樣式；`compile:css` 改為資料夾編譯，新增工具不用再補映射。
+
 最後更新：2026-12-12 — **修正字型與暫存網址未釋放**。漸層、陰影、假文、字數統計 4 頁改回全站字型；圖片壓縮、格式轉換、浮水印、裁切在重新輸出、移除、清空、換圖時釋放 object URL。
 
 最後更新：2026-08-11 — **全站移除 Umami 分析追蹤**。53 支 `index.html`（入口頁＋52 個工具頁）逐一拔除 Umami `<script defer src="https://cloud.umami.is/script.js">` 標籤、對應說明註解，以及 CSP meta 的 `script-src`/`connect-src` 白名單中的 `cloud.umami.is`／`gateway.umami.is`，全站現只保留 Google Analytics（GA4）。**刻意不動的部分**：`shared.js` 的 `track(event, data)` 函式與 55 個工具 script.js 內的 `track('use')`／`track('share')` 呼叫點全數原封不動——`track()` 內部本來就是 `window.umami?.track(...)` 選擇性串接，腳本移除後這些呼叫會安靜地無動作、不報錯，之後若要換一套隱私優先分析服務可直接把新服務接回這個 `track()`，不必回頭在 55 個工具重新埋點（此範圍取捨已與使用者確認）。連帶更新兩處會因此變成錯誤資訊的文件：`home.js` 的 `TOOL_POPULARITY` 註解（原「到 Umami 後台抄數字」的維護管道已失效，註明現有數字是移除前最後快照）、`.claude/skills/designer-toolbox/SKILL.md` 的「Umami 分析」段落與「CSP 零相依」「新增工具標準步驟」提及 Umami 之處。`ROADMAP.md` 的「分析與資安基線」段落同步改寫，並移除已失效的「若 Umami 網域改為 EU 區」待辦項。
