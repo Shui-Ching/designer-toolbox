@@ -291,6 +291,15 @@
   border-color: #d8442a;
 }
 
+.load-status {
+  margin-top: 16px;
+  font-size: 1rem;
+  color: #d8442a;
+}
+.load-status:empty {
+  display: none;
+}
+
 .dropzone {
   cursor: pointer;
 }
